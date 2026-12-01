@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Mountain landscape">
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#73bce0"/><stop offset="1" stop-color="#e5f0dc"/></linearGradient></defs>
+  <rect width="800" height="600" fill="url(#sky)"/><circle cx="620" cy="115" r="50" fill="#ffe7a3"/>
+  <path d="M0 390 185 160l90 115 125-190 190 260 95-115 115 140v230H0Z" fill="#657e8c"/><path d="m300 270 100-185 103 142-59-31-41 42-34-32Z" fill="#f6f4e9"/>
+  <path d="M0 420 195 275l145 145 145-165 180 170 90-95 45 55v215H0Z" fill="#477d65"/><path d="M0 490q175-90 345-15t455-10v135H0Z" fill="#315f50"/>
+  <path d="M0 530q180-75 350-8t450-10" fill="none" stroke="#86aa78" stroke-width="18" opacity=".7"/>
+</svg>

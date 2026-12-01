@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Beach scenery">
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#75c9e8"/><stop offset="1" stop-color="#d8f2ee"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#168ea8"/><stop offset="1" stop-color="#075b80"/></linearGradient></defs>
+  <rect width="800" height="600" fill="url(#sky)"/><circle cx="635" cy="120" r="54" fill="#ffe6a0"/>
+  <path d="M0 285 Q180 255 360 290T800 275V600H0Z" fill="url(#sea)"/><path d="M0 380 Q170 335 340 380T800 355V600H0Z" fill="#32adc0" opacity=".7"/>
+  <path d="M0 440 Q170 395 330 435T800 420V600H0Z" fill="#f2d5a0"/><path d="M0 470 Q180 425 350 465T800 450" fill="none" stroke="#fff2cf" stroke-width="12" opacity=".8"/>
+  <path d="M660 430q-24-95 28-170m-23 80-65-50m70 30 52-63" fill="none" stroke="#6b503a" stroke-width="16" stroke-linecap="round"/><path d="M619 340q-25-35-42-25 15 35 42 25m45-20q18-40 37-35-5 38-37 35m-28-68q-5-38 13-45 17 33-13 45" fill="#267654"/>
+</svg>

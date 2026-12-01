@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Historic architecture">
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9acde0"/><stop offset="1" stop-color="#f4d5a6"/></linearGradient></defs>
+  <rect width="800" height="600" fill="url(#sky)"/><circle cx="630" cy="120" r="48" fill="#ffe6aa"/>
+  <path d="M0 450q160-35 320 0t480-5v155H0Z" fill="#9a704c"/><path d="M190 450V290h420v160Z" fill="#d5ad76"/>
+  <path d="M165 300h470l-45-35H210Z" fill="#a97848"/><path d="M220 265q180-190 360 0Z" fill="#e6c38d"/><path d="M295 265q105-130 210 0Z" fill="#c79b62"/>
+  <path d="M340 450V360q60-105 120 0v90Z" fill="#76543e"/><path d="M245 330h46v80h-46Zm264 0h46v80h-46Z" fill="#886344"/><path d="M210 450h380" stroke="#f1d5a4" stroke-width="12"/>
+  <g fill="#477552"><circle cx="120" cy="390" r="55"/><rect x="112" y="390" width="16" height="95" fill="#70523a"/><circle cx="680" cy="395" r="60"/><rect x="672" y="395" width="16" height="95" fill="#70523a"/></g>
+</svg>

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AI Travel Intelligence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: #f8f9fa;
+        }
+        .sidebar {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 5px 10px;
+            transition: all 0.3s;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+        .card-custom {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        .health-score {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .health-excellent { background: #28a745; color: white; }
+        .health-good { background: #17a2b8; color: white; }
+        .health-fair { background: #ffc107; color: #333; }
+        .health-poor { background: #dc3545; color: white; }
+        .trend-up { color: #28a745; }
+        .trend-down { color: #dc3545; }
+        .trend-stable { color: #17a2b8; }
+        #admin-map {
+            height: 400px;
+            border-radius: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar p-0">
+                <div class="p-4">
+                    <h4 class="fw-bold"><i class="fas fa-chart-line me-2"></i>TravelAI Admin</h4>
+                    <p class="small opacity-75">Administrator Dashboard</p>
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="#" onclick="showSection('overview')">
+                        <i class="fas fa-tachometer-alt me-2"></i>Overview
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('trends')">
+                        <i class="fas fa-chart-line me-2"></i>Trend Predictions
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('sentiment')">
+                        <i class="fas fa-comments me-2"></i>Sentiment Analysis
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('fake-reviews')">
+                        <i class="fas fa-shield-alt me-2"></i>Fake Review Detection
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('health-scores')">
+                        <i class="fas fa-heartbeat me-2"></i>Health Scores
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('problems')">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Destination Problems
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('map')">
+                        <i class="fas fa-map me-2"></i>Destination Map
+                    </a>
+                    <a class="nav-link" href="/">
+                        <i class="fas fa-home me-2"></i>Back to Home
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 p-4">
+                <!-- Overview Section -->
+                <div id="overview-section" class="section">
+                    <h2 class="mb-4"><i class="fas fa-tachometer-alt me-2"></i>Dashboard Overview</h2>
+                    
+                    <div id="stats-cards" class="row mb-4"></div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card card-custom p-4">
+                                <h5 class="mb-3">Health Scores Distribution</h5>
+                                <canvas id="healthChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card card-custom p-4">
+                                <h5 class="mb-3">Top Destinations by Health Score</h5>
+                                <canvas id="topDestinationsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trends Section -->
+                <div id="trends-section" class="section" style="display: none;">
+                    <h2 class="mb-4"><i class="fas fa-chart-line me-2"></i>Tourism Trend Predictions</h2>
+                    
+                    <div class="card card-custom p-4 mb-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Select Destination</label>
+                                <select class="form-select" id="trend-destination">
+                                    <option value="">Choose a destination...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end">
+                                <button class="btn btn-primary w-100" onclick="getTrendPrediction()">
+                                    <i class="fas fa-chart-line me-2"></i>Analyze Trends
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="trend-result" class="card card-custom p-4" style="display: none;">
+                        <h5 id="trend-result-title"></h5>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Sentiment Analysis Section -->
+                <div id="sentiment-section" class="section" style="display: none;">
+                    <h2 class="mb-4"><i class="fas fa-comments me-2"></i>Sentiment Analysis</h2>
+                    
+                    <div class="card card-custom p-4 mb-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Select Destination</label>
+                                <select class="form-select" id="sentiment-destination">
+                                    <option value="">Choose a destination...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end">
+                                <button class="btn btn-primary w-100" onclick="getSentimentAnalysis()">
+                                    <i class="fas fa-comments me-2"></i>Analyze Sentiment
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="sentiment-result" class="card card-custom p-4" style="display: none;">
+                        <h5 id="sentiment-result-title"></h5>
+                        <div id="sentiment-content"></div>
+                    </div>
+                </div>
+
+                <!-- Fake Reviews Section -->
+                <div id="fake-reviews-section" class="section" style="display: none;">
+                    <h2 class="mb-4"><i class="fas fa-shield-alt me-2"></i>Fake Review Detection</h2>
+                    
+                    <div class="card card-custom p-4 mb-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Select Destination</label>
+                                <select class="form-select" id="fake-destination">
+                                    <option value="">Choose a destination...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end">
+                                <button class="btn btn-primary w-100" onclick="detectFakeReviews()">
+                                    <i class="fas fa-search me-2"></i>Detect Fake Reviews
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="fake-result" class="card card-custom p-4" style="display: none;">
+                        <h5 id="fake-result-title"></h5>
+                        <div id="fake-content"></div>
+                    </div>
+                </div>
+
+                <!-- Health Scores Section -->
+                <div id="health-scores-section" class="section" style="display: none;">
+                    <h2 class="mb-4"><i class="fas fa-heartbeat me-2"></i>Destination Health Scores</h2>
+                    
+                    <div id="health-scores-list" class="row"></div>
+                </div>
+
+                <!-- Problems Section -->
+                <div id="problems-section" class="section" style="display: none;">
+                    <h2 class="mb-4"><i class="fas fa-exclamation-triangle me-2"></i>Destination Problems</h2>
+                    <div id="problems-list"></div>
+                </div>
+
+                <!-- Map Section -->
+                <div id="map-section" class="section" style="display: none;">
+                    <h2 class="mb-4"><i class="fas fa-map me-2"></i>Destination Map</h2>
+                    <div class="card card-custom p-4">
+                        <div id="admin-map"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Global variables
+        let destinations = [];
+        let adminMap;
+        let healthChart, topDestinationsChart, trendChart;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardStats();
+            loadDestinationsForSelects();
+            loadHealthScores();
+            loadDestinationProblems();
+            initAdminMap();
+        });
+
+        // Load dashboard stats
+        async function loadDashboardStats() {
+            const response = await fetch('/admin/dashboard');
+            const data = await response.json();
+            
+            if (data.success) {
+                renderStatsCards(data.data);
+                loadHealthScoresForCharts();
+            }
+        }
+
+        // Render stats cards
+        function renderStatsCards(stats) {
+            const container = document.getElementById('stats-cards');
+            container.innerHTML = `
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <i class="fas fa-map-marker-alt stat-icon text-primary"></i>
+                        <h3>${stats.total_destinations}</h3>
+                        <p class="text-muted mb-0">Total Destinations</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <i class="fas fa-comments stat-icon text-success"></i>
+                        <h3>${stats.total_reviews}</h3>
+                        <p class="text-muted mb-0">Total Reviews</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <i class="fas fa-heartbeat stat-icon text-info"></i>
+                        <h3>${stats.average_health_score}</h3>
+                        <p class="text-muted mb-0">Avg Health Score</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <i class="fas fa-gem stat-icon text-warning"></i>
+                        <h3>${stats.hidden_gems_count}</h3>
+                        <p class="text-muted mb-0">Hidden Gems</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Load health scores for charts
+        async function loadHealthScoresForCharts() {
+            const response = await fetch('/admin/all-health-scores');
+            const data = await response.json();
+            
+            if (data.success) {
+                renderHealthChart(data.data);
+                renderTopDestinationsChart(data.data);
+            }
+        }
+
+        // Render health distribution chart
+        function renderHealthChart(scores) {
+            const ctx = document.getElementById('healthChart').getContext('2d');
+            
+            const distribution = { 'Excellent': 0, 'Very Good': 0, 'Good': 0, 'Fair': 0, 'Poor': 0 };
+            scores.forEach(s => {
+                distribution[s.health_score.category]++;
+            });
+            
+            healthChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(distribution),
+                    datasets: [{
+                        data: Object.values(distribution),
+                        backgroundColor: ['#28a745', '#17a2b8', '#ffc107', '#fd7e14', '#dc3545']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // Render top destinations chart
+        function renderTopDestinationsChart(scores) {
+            const ctx = document.getElementById('topDestinationsChart').getContext('2d');
+            
+            const top5 = scores.slice(0, 5);
+            
+            topDestinationsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: top5.map(s => s.name),
+                    datasets: [{
+                        label: 'Health Score',
+                        data: top5.map(s => s.health_score.health_score),
+                        backgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    }
+                }
+            });
+        }
+
+        // Load destinations for selects
+        async function loadDestinationsForSelects() {
+            const response = await fetch('/tourist/destinations');
+            const data = await response.json();
+            
+            if (data.success) {
+                destinations = data.data;
+                populateSelects(destinations);
+            }
+        }
+
+        // Populate select dropdowns
+        function populateSelects(dests) {
+            const selects = ['trend-destination', 'sentiment-destination', 'fake-destination'];
+            
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                dests.forEach(dest => {
+                    const option = document.createElement('option');
+                    option.value = dest.id;
+                    option.textContent = `${dest.name}, ${dest.country}`;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        // Get trend prediction
+        async function getTrendPrediction() {
+            const destId = document.getElementById('trend-destination').value;
+            
+            if (!destId) {
+                alert('Please select a destination');
+                return;
+            }
+            
+            const response = await fetch(`/admin/trend-prediction/${destId}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                const result = data.data;
+                document.getElementById('trend-result').style.display = 'block';
+                document.getElementById('trend-result-title').textContent = `Trend Analysis: ${result.trend}`;
+                
+                renderTrendChart(result.predictions);
+            }
+        }
+
+        // Render trend chart
+        function renderTrendChart(predictions) {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            
+            if (trendChart) {
+                trendChart.destroy();
+            }
+            
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+            
+            trendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Predicted Visitors',
+                        data: predictions,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // Get sentiment analysis
+        async function getSentimentAnalysis() {
+            const destId = document.getElementById('sentiment-destination').value;
+            
+            if (!destId) {
+                alert('Please select a destination');
+                return;
+            }
+            
+            const response = await fetch(`/admin/sentiment-analysis/${destId}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                const result = data.data;
+                const dest = destinations.find(d => d.id === parseInt(destId));
+                
+                document.getElementById('sentiment-result').style.display = 'block';
+                document.getElementById('sentiment-result-title').textContent = `Sentiment Analysis: ${dest.name}`;
+                
+                document.getElementById('sentiment-content').innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-light p-3 mb-3">
+                                <h6>Average Sentiment</h6>
+                                <h3 class="${getSentimentClass(result.analysis.average_sentiment)}">${result.analysis.average_sentiment}</h3>
+                                <p class="text-muted">Polarity: ${result.analysis.average_polarity}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light p-3 mb-3">
+                                <h6>Review Breakdown</h6>
+                                <p>Positive: <strong>${result.analysis.positive_percentage}%</strong></p>
+                                <p>Negative: <strong>${result.analysis.negative_percentage}%</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card bg-light p-3">
+                        <h6>Common Complaints</h6>
+                        ${result.analysis.common_complaints.length > 0 
+                            ? result.analysis.common_complaints.map(c => `<span class="badge bg-warning me-2">${c.issue} (${c.count})</span>`).join('')
+                            : '<p class="text-muted">No major complaints</p>'}
+                    </div>
+                `;
+            }
+        }
+
+        // Detect fake reviews
+        async function detectFakeReviews() {
+            const destId = document.getElementById('fake-destination').value;
+            
+            if (!destId) {
+                alert('Please select a destination');
+                return;
+            }
+            
+            const response = await fetch(`/admin/fake-review-detection/${destId}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                const result = data.data;
+                const dest = destinations.find(d => d.id === parseInt(destId));
+                
+                document.getElementById('fake-result').style.display = 'block';
+                document.getElementById('fake-result-title').textContent = `Fake Review Detection: ${dest.name}`;
+                
+                document.getElementById('fake-content').innerHTML = `
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card bg-light p-3 text-center">
+                                <h3>${result.detection.total_reviews}</h3>
+                                <p class="text-muted">Total Reviews</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light p-3 text-center">
+                                <h3 class="${result.detection.suspicious_percentage > 20 ? 'text-danger' : 'text-success'}">${result.detection.suspicious_count}</h3>
+                                <p class="text-muted">Suspicious Reviews</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light p-3 text-center">
+                                <h3>${result.detection.suspicious_percentage}%</h3>
+                                <p class="text-muted">Suspicious Rate</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <h6>Suspicious Reviews Details</h6>
+                        ${result.detection.reviews.filter(r => r.is_suspicious).map(r => `
+                            <div class="card bg-light p-2 mb-2">
+                                <small><strong>Review #${r.review_id}</strong> - Risk: ${r.risk_level} (${r.risk_score}%)</small>
+                                <br><small class="text-muted">Indicators: ${r.indicators.join(', ')}</small>
+                            </div>
+                        `).join('') || '<p class="text-muted">No suspicious reviews detected</p>'}
+                    </div>
+                `;
+            }
+        }
+
+        // Load health scores
+        async function loadHealthScores() {
+            const response = await fetch('/admin/all-health-scores');
+            const data = await response.json();
+            
+            if (data.success) {
+                renderHealthScoresList(data.data);
+            }
+        }
+
+        // Render health scores list
+        function renderHealthScoresList(scores) {
+            const container = document.getElementById('health-scores-list');
+            container.innerHTML = scores.map(s => `
+                <div class="col-md-4 mb-4">
+                    <div class="card card-custom">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h5 class="card-title mb-0">${s.name}</h5>
+                                    <p class="card-text text-muted small">${s.country}</p>
+                                </div>
+                                <div class="health-score ${getHealthClass(s.health_score.health_score)}">${s.health_score.health_score}</div>
+                            </div>
+                            <span class="badge bg-secondary mb-2">${s.health_score.category}</span>
+                            <div class="mt-3">
+                                <small class="text-muted">Breakdown:</small>
+                                <div class="progress mt-2" style="height: 20px;">
+                                    <div class="progress-bar bg-success" style="width: ${s.health_score.breakdown.safety}%" title="Safety: ${s.health_score.breakdown.safety}"></div>
+                                    <div class="progress-bar bg-info" style="width: ${s.health_score.breakdown.cleanliness}%" title="Cleanliness: ${s.health_score.breakdown.cleanliness}"></div>
+                                    <div class="progress-bar bg-warning" style="width: ${s.health_score.breakdown.tourist_satisfaction}%" title="Satisfaction: ${s.health_score.breakdown.tourist_satisfaction}"></div>
+                                    <div class="progress-bar bg-danger" style="width: ${s.health_score.breakdown.crowd_management}%" title="Crowd Management: ${s.health_score.breakdown.crowd_management}"></div>
+                                </div>
+                                <div class="mt-2">
+                                    <small class="text-muted">
+                                        <span class="me-2"><i class="fas fa-shield-alt text-success"></i> ${s.health_score.breakdown.safety}</span>
+                                        <span class="me-2"><i class="fas fa-broom text-info"></i> ${s.health_score.breakdown.cleanliness}</span>
+                                        <span class="me-2"><i class="fas fa-smile text-warning"></i> ${s.health_score.breakdown.tourist_satisfaction}</span>
+                                        <span><i class="fas fa-users text-danger"></i> ${s.health_score.breakdown.crowd_management}</span>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load destination problems
+        async function loadDestinationProblems() {
+            const response = await fetch('/admin/destination-problems');
+            const data = await response.json();
+            
+            if (data.success) {
+                renderProblemsList(data.data);
+            }
+        }
+
+        // Render problems list
+        function renderProblemsList(problems) {
+            const container = document.getElementById('problems-list');
+            
+            if (problems.length === 0) {
+                container.innerHTML = '<div class="alert alert-success"><i class="fas fa-check-circle me-2"></i>No problems detected at any destination.</div>';
+                return;
+            }
+            
+            container.innerHTML = problems.map(p => `
+                <div class="card card-custom mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5 class="card-title">${p.name}, ${p.country}</h5>
+                            </div>
+                            <span class="badge bg-danger">${p.problems.length} Issue(s)</span>
+                        </div>
+                        <div class="mt-3">
+                            ${p.problems.map(problem => `<span class="badge bg-warning me-2 mb-2">${problem}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Initialize admin map
+        function initAdminMap() {
+            adminMap = L.map('admin-map').setView([20, 0], 2);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(adminMap);
+            
+            // Load destinations for map
+            fetch('/tourist/destinations')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        data.data.forEach(dest => {
+                            const color = dest.health_score >= 80 ? 'green' : dest.health_score >= 60 ? 'orange' : 'red';
+                            const marker = L.circleMarker([dest.coordinates.lat, dest.coordinates.lng], {
+                                radius: 10,
+                                fillColor: color,
+                                color: color,
+                                weight: 1,
+                                opacity: 1,
+                                fillOpacity: 0.7
+                            }).addTo(adminMap);
+                            
+                            marker.bindPopup(`
+                                <div class="text-center" style="min-width: 200px;">
+                                    <h6>${dest.name}, ${dest.country}</h6>
+                                    <p class="mb-1">Health Score: <strong>${dest.health_score}</strong></p>
+                                    <p class="mb-0">Crowd Level: ${dest.crowd_level}</p>
+                                </div>
+                            `);
+                        });
+                    }
+                });
+        }
+
+        // Show section
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById(`${section}-section`).style.display = 'block';
+            
+            document.querySelectorAll('.sidebar .nav-link').forEach(link => link.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Resize map if showing map section
+            if (section === 'map' && adminMap) {
+                setTimeout(() => adminMap.invalidateSize(), 100);
+            }
+        }
+
+        // Helper functions
+        function getHealthClass(score) {
+            if (score >= 90) return 'health-excellent';
+            if (score >= 80) return 'health-good';
+            if (score >= 70) return 'health-fair';
+            return 'health-poor';
+        }
+
+        function getSentimentClass(sentiment) {
+            if (sentiment.includes('Positive')) return 'text-success';
+            if (sentiment.includes('Negative')) return 'text-danger';
+            return 'text-muted';
+        }
+    </script>
+</body>
+</html>

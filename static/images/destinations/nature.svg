@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Forest scenery">
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a8d7d1"/><stop offset="1" stop-color="#e3e8bd"/></linearGradient></defs>
+  <rect width="800" height="600" fill="url(#sky)"/><path d="M0 360q180-90 365-5t435-25v270H0Z" fill="#63966b"/>
+  <path d="M0 435q190-95 400-5t400-25v195H0Z" fill="#376e52"/>
+  <g fill="#245c48"><path d="M45 420 120 145l75 275Z"/><path d="M145 420 235 90l90 330Z"/><path d="M500 425 595 105l95 320Z"/><path d="M650 425 720 170l70 255Z"/></g>
+  <g fill="#4d8760"><path d="m50 340 70-245 65 245Z"/><path d="m195 325 62-220 60 220Z"/><path d="m535 330 60-205 65 205Z"/><path d="m680 350 40-170 55 170Z"/></g>
+  <path d="M350 600q80-110 5-210t40-125q35 80 0 150t35 185" fill="#b9d5a0" opacity=".9"/>
+</svg>

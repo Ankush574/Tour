@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Lake and waterfall scenery">
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8bcde1"/><stop offset="1" stop-color="#e5f1dc"/></linearGradient><linearGradient id="lake" x2="0" y2="1"><stop stop-color="#55b9c4"/><stop offset="1" stop-color="#126988"/></linearGradient></defs>
+  <rect width="800" height="600" fill="url(#sky)"/><path d="M0 330 150 170l125 150 145-195 150 205 100-140 130 145v265H0Z" fill="#6c8c81"/>
+  <path d="M0 385q190-55 380 0t420-5v220H0Z" fill="url(#lake)"/><path d="M355 130h70v230q-35 40-70 0Z" fill="#eaf8f4"/><path d="M375 355q-40 22-65 50m120-48q45 25 72 52" stroke="#d5f3ee" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <path d="M0 470q160-40 330 0t470-5" stroke="#b4e6df" stroke-width="9" fill="none" opacity=".7"/><path d="M0 525q160-35 330 0t470-5" stroke="#b4e6df" stroke-width="6" fill="none" opacity=".6"/>
+</svg>
